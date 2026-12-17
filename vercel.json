@@ -1,0 +1,14 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/prototype", "destination": "/prototype.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*\\.onnx|static/fonts/.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
