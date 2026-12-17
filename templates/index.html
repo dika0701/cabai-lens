@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChilliLens — Sahabat Petani Cabai Indonesia</title>
+  <link rel="stylesheet" href="/static/apple-fonts.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <style>
+    :root {
+      --glass-light: rgba(252, 254, 250, 0.72);
+      --glass-soft: rgba(255, 255, 255, 0.48);
+      --glass-header: rgba(18, 36, 24, 0.38);
+      --glass-border: rgba(255, 255, 255, 0.56);
+      --glass-border-subtle: rgba(255, 255, 255, 0.28);
+
+      --ink: #16291e;
+      --ink-soft: #3c5446;
+      --leaf-deep: #1a5634;
+      --leaf-mid: #2f7d50;
+      --leaf-pale: rgba(47, 125, 80, 0.14);
+      --harvest: #9d5c14;
+      --harvest-bg: rgba(254, 245, 224, 0.78);
+      --sky-ink: #1e5970;
+      --sky-bg: rgba(235, 247, 252, 0.78);
+      --alert: #a83328;
+      --alert-bg: rgba(254, 238, 235, 0.85);
+
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --shadow-glass: 0 24px 56px rgba(10, 26, 16, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Foto Perkebunan Cabai Indonesia Full-Bleed di Belakang Layar */
+    .farm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url("/static/bg-kebun-cabai.jpg") center center / cover no-repeat;
+      transform: scale(1.03);
+      will-change: transform;
+    }
+
+    /* Lapisan Kabut Pagi Transparan agar Foto Tetap Jelas namun Teks Nyaman Dibaca */
+    .farm-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 248, 225, 0.16), transparent 50%),
+        linear-gradient(180deg, rgba(14, 30, 20, 0.34) 0%, rgba(16, 33, 22, 0.44) 55%, rgba(10, 22, 15, 0.62) 100%);
+    }
+
+    h1, h2, h3, .elegant-serif {
+      font-family: "Apple New York", Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px clamp(16px, 3vw, 34px) 64px;
+    }
+
+    /* Header Transparan Melayang di Atas Foto Perkebunan */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 22px;
+      margin-bottom: 28px;
+      background: var(--glass-header);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: var(--radius-pill);
+      color: #f6fbf7;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: grid;
+      place-items: center;
+      color: #f4fbf6;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg { width: 22px; height: 22px; }
+
+    .brand-title {
+      font-family: "Apple New York", Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: rgba(240, 249, 243, 0.85);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ready-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f2fbf5;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .ready-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #86efac;
+      box-shadow: 0 0 10px rgba(134, 239, 172, 0.85);
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .nav-link:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Hero Editorial Ringan di Atas Foto Perkebunan */
+    .hero-intro {
+      max-width: 68ch;
+      margin-bottom: 26px;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(8, 22, 14, 0.45);
+    }
+
+    .hero-intro h1 {
+      font-size: clamp(2.05rem, 4.2vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+
+    .hero-intro p {
+      font-size: clamp(0.95rem, 1.5vw, 1.06rem);
+      color: rgba(246, 252, 248, 0.92);
+      font-weight: 500;
+    }
+
+    /* Workspace 2 Kolom Kaca Transparan */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .glass-panel {
+      background: var(--glass-light);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: clamp(20px, 2.8vw, 28px);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* Tab Pilihan Input Memanjang Luwes */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 11px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mode-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .mode-btn.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--leaf-deep);
+      box-shadow: 0 6px 18px rgba(20, 62, 37, 0.12);
+    }
+
+    /* Area Viewfinder Transparan */
+    .lens-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.32);
+      border: 1.5px dashed rgba(26, 86, 52, 0.34);
+      display: grid;
+      place-items: center;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .lens-box.has-media {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.72);
+      background: rgba(12, 24, 16, 0.85);
+    }
+
+    .lens-box.dragover {
+      border-color: var(--leaf-mid);
+      background: rgba(220, 245, 226, 0.55);
+    }
+
+    #cameraVideo, #previewImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .upload-prompt {
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      max-width: 310px;
+      z-index: 2;
+    }
+
+    .upload-badge {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: grid;
+      place-items: center;
+      color: var(--leaf-deep);
+      box-shadow: 0 10px 26px rgba(20, 62, 37, 0.12);
+    }
+
+    .upload-badge svg { width: 28px; height: 28px; }
+
+    .upload-prompt strong {
+      display: block;
+      font-family: "Apple New York", Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .upload-prompt span {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* Bingkai Fokus Lensa Halus */
+    .lens-frame {
+      pointer-events: none;
+      position: absolute;
+      inset: 12%;
+      z-index: 3;
+    }
+
+    .lens-frame span {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-color: rgba(26, 86, 52, 0.45);
+      border-style: solid;
+      transition: border-color 0.25s ease;
+    }
+
+    .lens-box.has-media .lens-frame span {
+      border-color: rgba(255, 255, 255, 0.9);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .lens-frame .tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 16px; }
+    .lens-frame .tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 16px; }
+    .lens-frame .bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 16px; }
+    .lens-frame .br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 16px; }
+
+    .scan-beam {
+      display: none;
+      position: absolute;
+      left: 11%;
+      right: 11%;
+      top: 14%;
+      height: 3.5px;
+      border-radius: var(--radius-pill);
+      z-index: 4;
+      background: linear-gradient(90deg, transparent, #a7f3d0, #ffffff, #a7f3d0, transparent);
+      box-shadow: 0 0 22px 4px rgba(134, 239, 172, 0.75);
+    }
+
+    .lens-box.scanning .scan-beam { display: block; }
+
+    .live-pill {
+      display: none;
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 36, 23, 0.72);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .live-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #86efac;
+      display: block;
+    }
+
+    .cam-flip-btn {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(16, 36, 23, 0.68);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tombol Aksi Berbentuk Pil yang Luwes */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 150px;
+      min-height: 50px;
+      border-radius: var(--radius-pill);
+      border: none;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.2s ease;
+    }
+
+    .btn svg { width: 19px; height: 19px; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:focus-visible, .mode-btn:focus-visible, .nav-link:focus-visible {
+      outline: 3px solid rgba(47, 125, 80, 0.5);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--leaf-mid) 0%, var(--leaf-deep) 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(26, 86, 52, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 14px 32px rgba(26, 86, 52, 0.42);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--leaf-deep);
+      border: 1px solid rgba(26, 86, 52, 0.26);
+    }
+
+    .btn-outline:hover:not(:disabled) { background: rgba(255, 255, 255, 0.92); }
+
+    .farmer-tips {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--harvest-bg);
+      border: 1px solid rgba(157, 92, 20, 0.18);
+      font-size: 0.85rem;
+      color: #633e10;
+      font-weight: 600;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--alert-bg);
+      border: 1px solid rgba(168, 51, 40, 0.26);
+      color: var(--alert);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Panel Kanan: Panduan Awal & Hasil Diagnosis */
+    .empty-guide { padding: 8px 4px; }
+
+    .empty-guide h2 {
+      font-size: 1.75rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .empty-guide .lead {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .steps-list li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .step-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--leaf-mid), var(--leaf-deep));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .steps-list strong { display: block; font-size: 0.94rem; color: var(--ink); }
+    .steps-list span { font-size: 0.84rem; color: var(--ink-soft); font-weight: 500; }
+
+    /* Hasil Diagnosis */
+    .result-wrap { display: none; }
+
+    .diagnosis-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(236, 249, 240, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      margin-bottom: 16px;
+    }
+
+    .diagnosis-banner.penyakit {
+      background: rgba(254, 242, 239, 0.84);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .status-tag.sehat { background: var(--leaf-deep); color: #ffffff; }
+    .status-tag.penyakit { background: var(--alert); color: #ffffff; }
+
+    .disease-name {
+      font-size: clamp(1.45rem, 2.4vw, 1.82rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    .conf-card {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 10px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .conf-card small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .conf-card strong {
+      font-family: "Apple New York", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--leaf-deep);
+      line-height: 1.1;
+    }
+
+    .diagnosis-banner.penyakit .conf-card strong { color: var(--alert); }
+
+    /* Skor Keyakinan */
+    .scores-panel {
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-item { margin-bottom: 10px; }
+    .score-item:last-child { margin-bottom: 0; }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .score-top strong { color: var(--ink); font-weight: 700; }
+
+    .bar-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(26, 86, 52, 0.14);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--leaf-mid), #52b77b);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* Kartu Penyebab & Gejala */
+    .detail-cards {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .detail-box {
+      padding: 15px 17px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .detail-box.cause { background: var(--harvest-bg); }
+    .detail-box.symptom { background: var(--sky-bg); }
+
+    .detail-box h3 {
+      font-family: "Apple New York", Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .detail-box.cause h3 { color: var(--harvest); }
+    .detail-box.symptom h3 { color: var(--sky-ink); }
+    .detail-box p { font-size: 0.9rem; color: var(--ink); font-weight: 500; }
+
+    /* Panduan Perawatan */
+    .care-heading {
+      font-family: "Apple New York", Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--leaf-deep);
+      margin-bottom: 10px;
+    }
+
+    .care-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .care-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .care-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--leaf-pale);
+      color: var(--leaf-deep);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    /* Bagian Bawah: 4 Tahap Pengolahan Citra OpenCV */
+    .cv-section {
+      display: none;
+      margin-top: 26px;
+    }
+
+    .cv-header {
+      margin-bottom: 14px;
+    }
+
+    .cv-header h2 { font-size: 1.65rem; color: var(--ink); }
+    .cv-header p { font-size: 0.88rem; color: var(--ink-soft); font-weight: 500; }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-badge {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .stat-badge strong { color: var(--ink); }
+
+    .cv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .cv-grid { grid-template-columns: 1fr; }
+      .diagnosis-banner { flex-direction: column; }
+      .conf-card { width: 100%; }
+      .topbar { border-radius: 22px; }
+    }
+
+    .cv-card {
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cv-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(14, 38, 22, 0.16);
+    }
+
+    .cv-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #102016;
+    }
+
+    .cv-cap { padding: 12px 14px; }
+    .cv-cap strong { display: block; font-size: 0.9rem; color: var(--ink); }
+    .cv-cap span { font-size: 0.78rem; color: var(--ink-soft); font-weight: 500; }
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      transform: scale(0);
+    }
+
+    /* Modal Zoom Gambar */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 24, 15, 0.76);
+      backdrop-filter: blur(12px);
+      place-items: center;
+      padding: 20px;
+    }
+
+    .lightbox.open { display: grid; }
+
+    .lightbox-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(252, 254, 250, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.4);
+    }
+
+    .lightbox-card img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #0d1811;
+      display: block;
+    }
+
+    .lightbox-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+    }
+
+    .lightbox-close {
+      border: 1px solid rgba(26, 86, 52, 0.3);
+      background: #ffffff;
+      color: var(--leaf-deep);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="farm-backdrop" id="farmBackdrop" aria-hidden="true"></div>
+  <div class="farm-veil" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="topbar anim-in">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ChilliLens</div>
+          <div class="brand-sub">Sahabat Petani Cabai Indonesia</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span class="ready-pill"><span class="ready-dot"></span>Siap memindai daun</span>
+        <a class="nav-link" href="/prototype">Lihat Prototype</a>
+      </div>
+    </header>
+
+    <section class="hero-intro anim-in">
+      <h1>Kenali kesehatan daun cabai dengan satu jepretan lembut</h1>
+      <p>
+        Dirancang untuk petani cabai di seluruh Indonesia — unggah atau arahkan kamera ke daun cabai
+        untuk mengetahui kondisi sehat, keriting, atau menguning beserta penyebab dan cara merawatnya.
+      </p>
+    </section>
+
+    <main class="workspace">
+      <!-- Kolom Kiri: Kamera / Upload -->
+      <section class="glass-panel anim-in">
+        <div class="mode-switch" role="tablist" aria-label="Pilih sumber foto daun">
+          <button class="mode-btn active" id="tabUpload" type="button" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Pilih dari Galeri
+          </button>
+          <button class="mode-btn" id="tabCamera" type="button" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Gunakan Kamera
+          </button>
+        </div>
+
+        <div class="lens-box" id="lensBox">
+          <div class="live-pill" id="livePill"><i></i>Kamera aktif</div>
+          <button class="cam-flip-btn" id="btnSwitchCam" type="button">Ganti Kamera</button>
+
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <img id="previewImg" alt="Pratinjau foto daun cabai" />
+
+          <label class="upload-prompt" id="uploadPrompt" for="fileInput">
+            <div class="upload-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/>
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+              </svg>
+            </div>
+            <strong>Pilih atau tarik foto daun ke sini</strong>
+            <span>Format JPG atau PNG di bawah cahaya alami</span>
+          </label>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+
+          <div class="lens-frame">
+            <span class="tl"></span>
+            <span class="tr"></span>
+            <span class="bl"></span>
+            <span class="br"></span>
+          </div>
+          <div class="scan-beam" id="scanBeam"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-outline" id="btnChoose" type="button">Pilih Foto</button>
+          <button class="btn btn-primary" id="btnScan" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="btnScanText">Periksa Daun Sekarang</span>
+          </button>
+        </div>
+
+        <div class="farmer-tips">
+          Tips foto jelas: dekatkan kamera ke 1–3 helai daun cabai agar warna dan bentuk daun terbaca akurat.
+        </div>
+
+        <div class="error-box" id="errorBox" role="alert"></div>
+      </section>
+
+      <!-- Kolom Kanan: Panduan Awal / Hasil Diagnosis -->
+      <section class="glass-panel anim-in" id="resultPanel">
+        <div class="empty-guide" id="emptyGuide">
+          <h2>Tiga langkah mudah di kebun</h2>
+          <p class="lead">Sederhana, cepat, dan langsung memberi panduan perawatan yang mudah dipahami.</p>
+          <ol class="steps-list">
+            <li>
+              <span class="step-circle">1</span>
+              <div>
+                <strong>Ambil atau pilih foto daun cabai</strong>
+                <span>Gunakan kamera HP/laptop secara langsung atau pilih foto dari galeri.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-circle">2</span>
+              <div>
+                <strong>Tekan Periksa Daun Sekarang</strong>
+                <span>Sistem menganalisis warna dan bentuk daun melalui OpenCV dan model AI.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-circle">3</span>
+              <div>
+                <strong>Lihat penyebab dan cara merawat</strong>
+                <span>Temukan penyebab penyakit, ciri daun, serta langkah penanganan praktis di kebun.</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="result-wrap" id="resultWrap">
+          <div class="diagnosis-banner" id="diagnosisBanner">
+            <div>
+              <span class="status-tag" id="statusTag">Status</span>
+              <h2 class="disease-name" id="diseaseName">-</h2>
+            </div>
+            <div class="conf-card">
+              <small>Tingkat yakin</small>
+              <strong id="confidenceVal">0%</strong>
+            </div>
+          </div>
+
+          <div class="scores-panel" id="scoresPanel"></div>
+
+          <div class="detail-cards">
+            <div class="detail-box cause">
+              <h3>Penyebab penyakit</h3>
+              <p id="penyebabText">-</p>
+            </div>
+            <div class="detail-box symptom">
+              <h3>Ciri yang terlihat pada daun</h3>
+              <p id="gejalaText">-</p>
+            </div>
+          </div>
+
+          <h3 class="care-heading">Panduan perawatan di kebun</h3>
+          <ul class="care-list" id="careList"></ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bagian Bawah: Visualisasi 4 Tahap Pengolahan Citra Digital (OpenCV) -->
+    <section class="glass-panel cv-section scroll-reveal" id="cvSection">
+      <div class="cv-header">
+        <h2>Proses pengolahan citra digital</h2>
+        <p>Klik salah satu gambar untuk memperbesar tampilan saat presentasi.</p>
+      </div>
+
+      <div class="stat-row" id="statRow"></div>
+
+      <div class="cv-grid">
+        <div class="cv-card" data-title="1. Citra Asli (RGB)">
+          <img id="imgRgb" alt="Citra asli RGB" />
+          <div class="cv-cap">
+            <strong>1. Citra asli (RGB)</strong>
+            <span>Gambar warna asli 3 channel</span>
+          </div>
+        </div>
+        <div class="cv-card" data-title="2. Grayscale (0 - 255)">
+          <img id="imgGray" alt="Citra grayscale" />
+          <div class="cv-cap">
+            <strong>2. Grayscale (0–255)</strong>
+            <span>Konversi ke tingkat keabuan</span>
+          </div>
+        </div>
+        <div class="cv-card" data-title="3. Thresholding Biner (0-127 Hitam | 128-255 Putih)">
+          <img id="imgThresh" alt="Citra thresholding" />
+          <div class="cv-cap">
+            <strong>3. Thresholding biner</strong>
+            <span>0–127 Hitam, 128–255 Putih</span>
+          </div>
+        </div>
+        <div class="cv-card" data-title="4. Cropping & Normalisasi (224x224)">
+          <img id="imgCropped" alt="Citra cropping dan normalisasi" />
+          <div class="cv-cap">
+            <strong>4. Cropping & normalisasi</strong>
+            <span>Fokus area daun ukuran 224×224</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Zoom Gambar -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Perbesar gambar pengolahan citra">
+    <div class="lightbox-card">
+      <img id="lightboxImg" alt="Gambar diperbesar" />
+      <div class="lightbox-foot">
+        <strong id="lightboxTitle">Pratinjau</strong>
+        <button class="lightbox-close" id="lightboxClose" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="captureCanvas" hidden></canvas>
+
+  <script>
+    const tabUpload = document.getElementById("tabUpload");
+    const tabCamera = document.getElementById("tabCamera");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const previewImg = document.getElementById("previewImg");
+    const uploadPrompt = document.getElementById("uploadPrompt");
+    const fileInput = document.getElementById("fileInput");
+    const btnChoose = document.getElementById("btnChoose");
+    const btnScan = document.getElementById("btnScan");
+    const btnScanText = document.getElementById("btnScanText");
+    const btnSwitchCam = document.getElementById("btnSwitchCam");
+    const livePill = document.getElementById("livePill");
+    const lensBox = document.getElementById("lensBox");
+    const scanBeam = document.getElementById("scanBeam");
+    const errorBox = document.getElementById("errorBox");
+    const captureCanvas = document.getElementById("captureCanvas");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    let mode = "upload";
+    let facingMode = "environment";
+    let selectedFile = null;
+    let mediaStream = null;
+    let scanTween = null;
+    let reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Motion lembut GSAP + ScrollTrigger (transisi gulir) + efek klik tombol
+    window.addEventListener("DOMContentLoaded", () => {
+      // Transisi taktil lembut saat klik tombol & tab
+      document.querySelectorAll(".btn, .mode-btn, .nav-link, .cam-flip-btn").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (el.disabled) return;
+          if (typeof gsap !== "undefined" && !reduceMotion) {
+            gsap.fromTo(
+              el,
+              { scale: 0.95 },
+              { scale: 1, duration: 0.42, ease: "back.out(2.2)", overwrite: "auto" }
+            );
+          }
+          // Efek riak cahaya lembut pada tombol utama
+          if (el.classList.contains("btn")) {
+            const rect = el.getBoundingClientRect();
+            const ripple = document.createElement("span");
+            const size = Math.max(rect.width, rect.height) * 1.4;
+            ripple.className = "btn-ripple";
+            ripple.style.width = ripple.style.height = size + "px";
+            ripple.style.left = e.clientX - rect.left - size / 2 + "px";
+            ripple.style.top = e.clientY - rect.top - size / 2 + "px";
+            el.appendChild(ripple);
+            if (typeof gsap !== "undefined" && !reduceMotion) {
+              gsap.fromTo(
+                ripple,
+                { scale: 0, autoAlpha: 0.65 },
+                { scale: 1, autoAlpha: 0, duration: 0.6, ease: "power2.out", onComplete: () => ripple.remove() }
+              );
+            } else {
+              ripple.remove();
+            }
+          }
+        });
+      });
+
+      if (typeof gsap === "undefined") return;
+      if (typeof ScrollTrigger !== "undefined") {
+        gsap.registerPlugin(ScrollTrigger);
+      }
+      gsap.defaults({ duration: 0.75, ease: "power2.out" });
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          allowMotion: "(prefers-reduced-motion: no-preference)",
+          reduced: "(prefers-reduced-motion: reduce)"
+        },
+        (context) => {
+          reduceMotion = context.conditions.reduced;
+          if (!reduceMotion) {
+            gsap.from(".anim-in", {
+              y: 20,
+              autoAlpha: 0,
+              stagger: 0.09,
+              clearProps: "transform"
+            });
+
+            // Transisi paralaks halus pada latar perkebunan saat user scroll ke bawah
+            if (typeof ScrollTrigger !== "undefined") {
+              gsap.to("#farmBackdrop", {
+                yPercent: 6,
+                scale: 1.09,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: document.body,
+                  start: "top top",
+                  end: "bottom bottom",
+                  scrub: 0.8
+                }
+              });
+
+              document.querySelectorAll(".scroll-reveal").forEach((sec) => {
+                gsap.from(sec, {
+                  y: 28,
+                  autoAlpha: 0,
+                  duration: 0.75,
+                  ease: "power2.out",
+                  clearProps: "transform",
+                  scrollTrigger: {
+                    trigger: sec,
+                    start: "top 88%",
+                    toggleActions: "play none none reverse"
+                  }
+                });
+              });
+            }
+          }
+        }
+      );
+    });
+
+    function startScanMotion() {
+      lensBox.classList.add("scanning");
+      if (typeof gsap !== "undefined" && !reduceMotion) {
+        if (scanTween) scanTween.kill();
+        scanTween = gsap.fromTo(
+          scanBeam,
+          { y: 0, autoAlpha: 0.65 },
+          {
+            y: () => lensBox.clientHeight * 0.72,
+            autoAlpha: 1,
+            duration: 1.3,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true
+          }
+        );
+      }
+    }
+
+    function stopScanMotion() {
+      if (scanTween) {
+        scanTween.kill();
+        scanTween = null;
+      }
+      lensBox.classList.remove("scanning");
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function clearError() {
+      errorBox.style.display = "none";
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      cameraVideo.srcObject = null;
+      cameraVideo.style.display = "none";
+      livePill.style.display = "none";
+      btnSwitchCam.style.display = "none";
+    }
+
+    async function startCamera() {
+      clearError();
+      stopCamera();
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 } },
+          audio: false
+        });
+        cameraVideo.srcObject = mediaStream;
+        cameraVideo.style.display = "block";
+        previewImg.style.display = "none";
+        uploadPrompt.style.display = "none";
+        livePill.style.display = "inline-flex";
+        btnSwitchCam.style.display = "inline-flex";
+        lensBox.classList.add("has-media");
+        btnScan.disabled = false;
+      } catch (err) {
+        showError("Kamera belum diizinkan oleh browser. Aktifkan izin kamera atau pilih foto dari galeri.");
+        btnScan.disabled = true;
+      }
+    }
+
+    function loadSelectedFile(file) {
+      clearError();
+      if (!file || !file.type.startsWith("image/")) {
+        showError("Pilih file gambar berformat JPG atau PNG.");
+        return;
+      }
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+        previewImg.style.display = "block";
+        uploadPrompt.style.display = "none";
+        lensBox.classList.add("has-media");
+        btnScan.disabled = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      lensBox.addEventListener(evt, (e) => {
+        e.preventDefault();
+        if (mode === "upload") lensBox.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      lensBox.addEventListener(evt, (e) => {
+        e.preventDefault();
+        lensBox.classList.remove("dragover");
+      });
+    });
+
+    lensBox.addEventListener("drop", (e) => {
+      if (mode !== "upload") return;
+      const file = e.dataTransfer.files[0];
+      if (file) loadSelectedFile(file);
+    });
+
+    tabUpload.addEventListener("click", () => {
+      mode = "upload";
+      tabUpload.classList.add("active");
+      tabUpload.setAttribute("aria-selected", "true");
+      tabCamera.classList.remove("active");
+      tabCamera.setAttribute("aria-selected", "false");
+      stopCamera();
+      btnChoose.style.display = "inline-flex";
+      btnScanText.textContent = "Periksa Daun Sekarang";
+      if (selectedFile) {
+        previewImg.style.display = "block";
+        uploadPrompt.style.display = "none";
+        lensBox.classList.add("has-media");
+        btnScan.disabled = false;
+      } else {
+        previewImg.style.display = "none";
+        uploadPrompt.style.display = "block";
+        lensBox.classList.remove("has-media");
+        btnScan.disabled = true;
+      }
+    });
+
+    tabCamera.addEventListener("click", () => {
+      mode = "camera";
+      tabCamera.classList.add("active");
+      tabCamera.setAttribute("aria-selected", "true");
+      tabUpload.classList.remove("active");
+      tabUpload.setAttribute("aria-selected", "false");
+      btnChoose.style.display = "none";
+      btnScanText.textContent = "Foto & Periksa Daun";
+      startCamera();
+    });
+
+    btnSwitchCam.addEventListener("click", () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    });
+
+    btnChoose.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => loadSelectedFile(e.target.files[0]));
+
+    async function getImageBlobToScan() {
+      if (mode === "upload") return selectedFile;
+      captureCanvas.width = cameraVideo.videoWidth || 640;
+      captureCanvas.height = cameraVideo.videoHeight || 480;
+      const ctx = captureCanvas.getContext("2d");
+      ctx.drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+      return await new Promise((resolve) => captureCanvas.toBlob(resolve, "image/jpeg", 0.92));
+    }
+
+    btnScan.addEventListener("click", async () => {
+      clearError();
+      const blob = await getImageBlobToScan();
+      if (!blob) {
+        showError("Pilih atau ambil foto daun cabai terlebih dahulu.");
+        return;
+      }
+
+      startScanMotion();
+      btnScan.disabled = true;
+      const prevLabel = btnScanText.textContent;
+      btnScanText.textContent = "Sedang memeriksa daun...";
+
+      try {
+        const formData = new FormData();
+        formData.append("image", blob, "daun_cabai.jpg");
+
+        const response = await fetch("/api/scan", { method: "POST", body: formData });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Gambar gagal diproses oleh server.");
+        }
+
+        renderResult(data);
+        if (window.innerWidth <= 900) {
+          document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } catch (err) {
+        showError("Pemeriksaan gagal: " + err.message);
+      } finally {
+        stopScanMotion();
+        btnScan.disabled = false;
+        btnScanText.textContent = prevLabel;
+      }
+    });
+
+    function renderResult(data) {
+      document.getElementById("emptyGuide").style.display = "none";
+      const resultWrap = document.getElementById("resultWrap");
+      resultWrap.style.display = "block";
+
+      const banner = document.getElementById("diagnosisBanner");
+      banner.className = "diagnosis-banner " + data.status;
+
+      const statusTag = document.getElementById("statusTag");
+      statusTag.className = "status-tag " + data.status;
+      statusTag.textContent = data.status === "sehat" ? "Tanaman Sehat" : "Perlu Perawatan";
+
+      document.getElementById("diseaseName").textContent = data.nama;
+      document.getElementById("confidenceVal").textContent = data.confidence.toFixed(1) + "%";
+      document.getElementById("penyebabText").textContent = data.penyebab || "-";
+      document.getElementById("gejalaText").textContent = data.gejala || "-";
+
+      const scoresPanel = document.getElementById("scoresPanel");
+      scoresPanel.innerHTML = data.semua_skor
+        .map(
+          (item) => `
+          <div class="score-item">
+            <div class="score-top">
+              <span>${item.kelas}</span>
+              <strong>${item.persen.toFixed(1)}%</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" data-target="${Math.max(0.02, item.persen / 100)}"></div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      document.getElementById("careList").innerHTML = data.penanganan
+        .map(
+          (step, idx) => `
+          <li>
+            <span class="care-num">${idx + 1}</span>
+            <span>${step}</span>
+          </li>`
+        )
+        .join("");
+
+      document.getElementById("imgRgb").src = data.tahapan.rgb;
+      document.getElementById("imgGray").src = data.tahapan.grayscale;
+      document.getElementById("imgThresh").src = data.tahapan.threshold;
+      document.getElementById("imgCropped").src = data.tahapan.cropped;
+
+      const s = data.statistik;
+      document.getElementById("statRow").innerHTML = `
+        <span class="stat-badge">Ukuran asli: <strong>${s.ukuran_asli}</strong></span>
+        <span class="stat-badge">Grayscale: <strong>${s.grayscale_range}</strong></span>
+        <span class="stat-badge">Hitam (0–127): <strong>${s.piksel_hitam.toLocaleString("id-ID")} px</strong></span>
+        <span class="stat-badge">Putih (128–255): <strong>${s.piksel_putih.toLocaleString("id-ID")} px</strong></span>
+        <span class="stat-badge">Rasio kuning (HSV): <strong>${s.rasio_kuning_hsv}%</strong></span>
+      `;
+
+      const cvSection = document.getElementById("cvSection");
+      cvSection.style.display = "block";
+
+      const bars = document.querySelectorAll(".bar-fill");
+      if (typeof gsap !== "undefined" && !reduceMotion) {
+        gsap.fromTo(
+          resultWrap,
+          { y: 16, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.6, ease: "power2.out", clearProps: "transform" }
+        );
+        bars.forEach((bar) => {
+          gsap.fromTo(
+            bar,
+            { scaleX: 0 },
+            { scaleX: Number(bar.dataset.target), duration: 0.75, ease: "power2.out" }
+          );
+        });
+        gsap.fromTo(
+          ".cv-card",
+          { y: 14, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.07, ease: "power2.out", clearProps: "transform" }
+        );
+      } else {
+        bars.forEach((bar) => {
+          bar.style.transform = `scaleX(${bar.dataset.target})`;
+        });
+      }
+    }
+
+    document.querySelectorAll(".cv-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const img = card.querySelector("img");
+        if (!img.src) return;
+        lightboxImg.src = img.src;
+        lightboxTitle.textContent = card.dataset.title || "Pratinjau";
+        lightbox.classList.add("open");
+      });
+    });
+
+    lightboxClose.addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
